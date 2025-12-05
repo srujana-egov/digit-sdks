@@ -1,0 +1,105 @@
+openapi: 3.0.0
+info:
+  title: Notification (public)
+  version: 1.0.0
+  description: Public client-facing Notification API (building-block)
+servers:
+  - url: https://staging-api.example.com/notification
+  - url: https://prod-api.example.com/notification
+
+paths:
+  /email/send:
+    post:
+      operationId: sendEmail
+      tags: [Notifications, Public]
+      summary: Send an email (building block)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+      responses:
+        '200': { description: OK }
+
+  /sms/send:
+    post:
+      operationId: sendSms
+      tags: [Notifications, Public]
+      summary: Send an SMS (building block)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SMSRequest'
+      responses:
+        '200': { description: OK }
+
+  /template/preview:
+    post:
+      operationId: previewTemplate
+      tags: [Templates, Public]
+      summary: Render/preview a template with payload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplatePreviewRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePreviewResponse'
+
+components:
+  schemas:
+    EmailRequest:
+      type: object
+      required: [templateId, version, tenantId, emailIds]
+      properties:
+        templateId: { type: string }
+        version: { type: string }
+        tenantId: { type: string }
+        emailIds:
+          type: array
+          items: { type: string, format: email }
+        enrich: { type: boolean, default: false }
+        payload: { type: object }
+        attachments:
+          type: array
+          items: { type: string }
+
+    SMSRequest:
+      type: object
+      required: [templateId, version, tenantId, mobileNumbers]
+      properties:
+        templateId: { type: string }
+        version: { type: string }
+        tenantId: { type: string }
+        mobileNumbers:
+          type: array
+          items: { type: string }
+        enrich: { type: boolean, default: false }
+        payload: { type: object }
+        category:
+          type: string
+          enum: [OTP, TRANSACTION, PROMOTION, NOTIFICATION, OTHERS]
+
+    TemplatePreviewRequest:
+      type: object
+      required: [templateId, version, tenantId]
+      properties:
+        templateId: { type: string }
+        version: { type: string }
+        tenantId: { type: string }
+        payload: { type: object }
+
+    TemplatePreviewResponse:
+      type: object
+      properties:
+        renderedSubject: { type: string }
+        renderedContent: { type: string }
