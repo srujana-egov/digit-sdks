@@ -1,0 +1,47 @@
+openapi:
+  input: ./openapi/notification-public.yaml
+
+targets:
+  java:
+    package: org.digit.sdk.notification
+    artifactId: notification-sdk
+    version: 1.0.0
+    javaVersion: 17
+
+resources:
+  notification:
+    name: NotificationSdk
+    namespace: notification
+    methods:
+      sendEmail:
+        operationId: sendEmail
+        name: sendEmail
+        request:
+          schema: EmailRequest
+        response:
+          schema: null
+      sendSms:
+        operationId: sendSms
+        name: sendSms
+        request:
+          schema: SMSRequest
+        response:
+          schema: null
+      previewTemplate:
+        operationId: previewTemplate
+        name: previewTemplate
+        request:
+          schema: TemplatePreviewRequest
+        response:
+          schema: TemplatePreviewResponse
+
+models:
+  # Map these to Map<String,Object> to prevent POJO generation
+  EmailRequest:
+    alias: java.util.Map<java.lang.String, java.lang.Object>
+  SMSRequest:
+    alias: java.util.Map<java.lang.String, java.lang.Object>
+  TemplatePreviewRequest:
+    alias: java.util.Map<java.lang.String, java.lang.Object>
+  TemplatePreviewResponse:
+    alias: java.util.Map<java.lang.String, java.lang.Object>
